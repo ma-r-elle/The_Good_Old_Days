@@ -43,6 +43,8 @@
         <img id="tapis-route" src="assets/tapis_route.jpg">
         <img id="wii_menu" src="assets/Wii_menu.png">
         <img id="meuble_tele" src="assets/meuble_tele.png">
+        <img id="manette_wii" src="assets/manette_wii.png">
+        <img id="jeux_wii" src="assets/jeux_wii.png">
     </a-assets>
 
     <!-- STRUCTURE DE LA PIÈCE -->
@@ -128,6 +130,59 @@
         <a-box position="-0.66 0.18 0.28" width="0.1" height="0.36" depth="0.1" color="#483629"></a-box>
         <a-box position="0.66 0.18 0.28" width="0.1" height="0.36" depth="0.1" color="#483629"></a-box>
     </a-entity>
+
+    <!-- Manettes wii -->
+     <!-- MANETTE 1 -->
+<a-entity position="-2.633 0.47 -1.4" scale="0.5 0.5 0.5">
+
+    <!-- Corps blanc -->
+    <a-box
+        position="0 0 0"
+        width="0.22"
+        height="0.10"
+        depth="0.65"
+        color= "#FFFFFF">
+    </a-box>
+
+    <!-- Image de la manette sur le dessus -->
+    <a-plane
+        position="0 0.051 0"
+        rotation="-90 0 0"
+        width="0.20"
+        height="0.63"
+        material="src: #manette_wii;
+                  shader: flat;
+                  side: double">
+    </a-plane>
+
+</a-entity>
+
+
+<!-- MANETTE 2 -->
+<a-entity position="-1.923 0.47 -1.369" scale="0.5 0.5 0.5" rotation="0 45 0">
+
+    <!-- Corps blanc -->
+    <a-box
+        position="0 0 0"
+        width="0.22"
+        height="0.10"
+        depth="0.65"
+        color="#E8E8E5"
+        material="roughness: 0.6">
+    </a-box>
+
+    <!-- Image de la manette sur le dessus -->
+    <a-plane
+        position="0 0.051 0"
+        rotation="-90 0 0"
+        width="0.20"
+        height="0.63"
+        material="src: #manette_wii;
+                  shader: flat;
+                  side: double">
+    </a-plane>
+
+</a-entity>
 
     <!-- Meuble TV -->
     <a-entity id="meuble-tv" position="-2.3 0 -3.55">
