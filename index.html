@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Good Old Days</title>
+<script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+<style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    #intro {
+        position: fixed; z-index: 10; top: 20px; left: 20px;
+        color: white; background: rgba(20,20,20,.85);
+        padding: 15px 25px; border-radius: 10px; pointer-events: none;
+    }
+    #intro h1 { margin: 0 0 5px; font-size: 22px; letter-spacing: 2px; }
+    #intro p { margin: 0; font-size: 13px; color: #ccc; }
+</style>
+</head>
+<body>
+
+<a-scene
+    background="color: #29231e"
+    renderer="colorManagement: true"
+    fog="type: linear; color: #29231e; near: 18; far: 34"
+    shadow="type: pcfsoft">
+
+    <!-- ASSETS : tous les fichiers sont dans le dossier assets/ -->
+    <a-assets timeout="20000">
+        <a-asset-item id="model-couch" src="assets/couch.glb"></a-asset-item>
+        <a-asset-item id="model-rug" src="assets/rug.glb"></a-asset-item>
+        <a-asset-item id="model-table" src="assets/table.glb"></a-asset-item>
+        <a-asset-item id="model-chair" src="assets/chair.glb"></a-asset-item>
+
+        <img id="wii-face" src="assets/WiiFace.png">
+        <img id="gc-face" src="assets/GameCubeFace.png">
+        <img id="gc-top" src="assets/GameCubeHaut.png">
+        <img id="tapis-route" src="assets/tapis_route.jpg">
+    </a-assets>
+
+    <!-- STRUCTURE DE LA PIÈCE -->
+    <a-box position="0 -0.12 0" width="10" height="0.2" depth="8" color="#75604c"></a-box>
+
+    <a-box position="0 1.6 -4" width="10" height="3.2" depth="0.15" color="#a69a86"></a-box>
+    <a-box position="-5 1.6 0" width="0.15" height="3.2" depth="8" color="#948774"></a-box>
+    <a-box position="5 1.6 0" width="0.15" height="3.2" depth="8" color="#948774"></a-box>
+    <a-box position="-3.6 1.6 4" width="2.8" height="3.2" depth="0.15" color="#a69a86"></a-box>
+    <a-box position="3.6 1.6 4" width="2.8" height="3.2" depth="0.15" color="#a69a86"></a-box>
+    <a-box position="0 2.9 4" width="4.4" height="0.6" depth="0.15" color="#a69a86"></a-box>
+    <a-box position="0 3.25 0" width="10" height="0.15" depth="8" color="#746657"></a-box>
+
+    <!-- ÉCLAIRAGE : un peu plus clair pour mieux lire les modèles -->
+    <a-entity light="type: ambient; color: #e8d7bd; intensity: 0.85"></a-entity>
+    <a-entity light="type: point; color: #ffcb8b; intensity: 1.8; distance: 10" position="-2 2.7 0"></a-entity>
+    <a-entity light="type: point; color: #ffe0ae; intensity: 1.4; distance: 8" position="2 2.6 -1.8"></a-entity>
+    <a-entity light="type: point; color: #ffc77e; intensity: 1.2; distance: 7" position="3.8 2.1 2.3"></a-entity>
+    <a-cylinder position="0 3.1 0" radius="0.28" height="0.08" color="#d4b98b"></a-cylinder>
+
+    <!-- ================================================= -->
+    <!-- ZONE 1 : SALON GAMING -->
+    <!-- Repère : télévision au fond (z négatif), canapé devant. -->
+    <!-- Le canapé regarde vers -Z, donc vers la télévision. -->
+    <!-- ================================================= -->
+
+    <!-- Tapis -->
+    <a-entity gltf-model="#model-rug"
+              position="-1.15 0.025 -2.55"
+              rotation="0 0 0"
+              scale="2.2 1 2.2"
+              shadow="cast: false; receive: true">
+    </a-entity>
+
+    <!-- TAPIS ROUTIER NOSTALGIQUE ANNÉES 90 -->
+<a-plane
+    position="-2.3 0.005 2.41"
+    rotation="-90 0 0"
+    width="4.4"
+    height="2.63"
+    material="src: #tapis-route;
+              shader: standard;
+              side: double;
+              roughness: 1">
+</a-plane>
+
+    <!-- Canapé -->
+    <a-entity gltf-model="#model-couch"
+              position="-2.3 0 0.55"
+              rotation="0 180 0"
+              scale="0.65 0.65 0.65"
+              shadow="cast: true; receive: true">
+    </a-entity>
+
+    <!-- Poufs -->
+    <a-cylinder position="-4.05 0.30 -1.25" radius="0.43" height="0.52" color="#8b6558"></a-cylinder>
+    <a-cylinder position="-0.55 0.30 -1.25" radius="0.40" height="0.52" color="#687a78"></a-cylinder>
+
+    <!-- Table basse au milieu du tapis -->
+    <a-entity position="-2.3 0 -1.55">
+        <a-box position="0 0.38 0" width="1.55" height="0.12" depth="0.78" color="#79573c"></a-box>
+        <a-box position="-0.66 0.18 -0.28" width="0.1" height="0.36" depth="0.1" color="#483629"></a-box>
+        <a-box position="0.66 0.18 -0.28" width="0.1" height="0.36" depth="0.1" color="#483629"></a-box>
+        <a-box position="-0.66 0.18 0.28" width="0.1" height="0.36" depth="0.1" color="#483629"></a-box>
+        <a-box position="0.66 0.18 0.28" width="0.1" height="0.36" depth="0.1" color="#483629"></a-box>
+    </a-entity>
+
+    <!-- Meuble TV -->
+    <a-entity position="-2.3 0 -3.55">
+        <a-box position="0 0.42 0" width="3" height="0.75" depth="0.55" color="#563c2b"></a-box>
+        <a-box position="-0.85 0.43 0.28" width="0.65" height="0.38" depth="0.025" color="#281e17"></a-box>
+        <a-box position="0.85 0.43 0.28" width="0.65" height="0.38" depth="0.025" color="#281e17"></a-box>
+    </a-entity>
+
+    <!-- Télévision -->
+    <a-entity position="-2.3 0 -3.2">
+        <a-box position="0 1.80 0" width="2.3" height="1.35" depth="0.16" color="#111111"></a-box>
+        <a-plane position="0 1.80 0.086" width="2.12" height="1.17" color="#172c2c"></a-plane>
+        <a-text value="Image Wii" position="0 1.80 0.1" align="center" color="#eeeeee" width="3"></a-text>
+    </a-entity>
+
+    <!-- WII -->
+    <a-entity id="wii-console" position="-3.25 0.88 -3.43">
+        <a-box position="0 0 0" width="0.39" height="0.105" depth="0.21"
+               color="#e5e5e2" roughness="0.55"></a-box>
+        <a-plane position="0 0 0.106" width="0.375" height="0.099"
+                 material="src: #wii-face; transparent: true; shader: flat; side: double">
+        </a-plane>
+    </a-entity>
+
+    <!-- GAMECUBE -->
+    <a-entity id="gamecube-console" position="-1.35 0.91 -3.43">
+        <!-- Corps violet -->
+        <a-box position="0 0 0" width="0.32" height="0.23" depth="0.32"
+               color="#6650a0" roughness="0.48"></a-box>
+
+        <!-- Face avant texturée -->
+        <a-plane position="0 0 0.162" width="0.305" height="0.218"
+                 material="src: #gc-face; transparent: true; shader: flat; side: double">
+        </a-plane>
+
+        <!-- Dessus texturé : rotation pour que l'image soit à plat -->
+        <a-plane position="0 0.116 0" rotation="-90 0 0"
+                 width="0.305" height="0.305"
+                 material="src: #gc-top; transparent: true; shader: flat; side: double">
+        </a-plane>
+    </a-entity>
+ 
+
+    <!-- ================================================= -->
+    <!-- ZONE 2 : JEUX DE SOCIÉTÉ -->
+    <!-- ================================================= -->
+
+    <!-- Table 3D : modèle d'environ 1.27 m de diamètre -->
+    <a-entity gltf-model="#model-table"
+              position="2.15 0 -1.65"
+              rotation="0 0 0"
+              scale="1.5 2 1.5"
+              shadow="cast: true; receive: true">
+    </a-entity>
+
+    <!-- Quatre chaises : rapprochées et à la bonne échelle -->
+    <a-entity gltf-model="#model-chair" position="2.15 0 -2.72" rotation="0 0 0" scale="2 2 2"></a-entity>
+    <a-entity gltf-model="#model-chair" position="2.15 0 -0.58" rotation="0 180 0" scale="2 2 2"></a-entity>
+    <a-entity gltf-model="#model-chair" position="1.08 0 -1.65" rotation="0 90 0" scale="2 2 2"></a-entity>
+    <a-entity gltf-model="#model-chair" position="3.22 0 -1.65" rotation="0 -90 0" scale="2 2 2"></a-entity>
+
+
+    <!-- ================================================= -->
+    <!-- ZONE 3 : COIN LECTURE -->
+    <!-- ================================================= -->
+
+
+    <!-- Bibliothèque -->
+    <a-entity position="4.45 0 -3.716">
+        <a-box position="0 1.05 0" width="0.85" height="2.1" depth="0.4" color="#624832"></a-box>
+        <a-box position="0 0.4 0.23" width="0.8" height="0.06" depth="0.38" color="#a17c55"></a-box>
+        <a-box position="0 1.05 0.23" width="0.8" height="0.06" depth="0.38" color="#a17c55"></a-box>
+        <a-box position="0 1.7 0.23" width="0.8" height="0.06" depth="0.38" color="#a17c55"></a-box>
+    </a-entity>
+
+    <!-- Table d'appoint et lampe de lecture -->
+    <a-cylinder position="4.4 1.1 2.8" radius="0.035" height="2.2" color="#49372b"></a-cylinder>
+    <a-cone position="4.4 2.2 2.8" radius-bottom="0.35" radius-top="0.12" height="0.35" color="#d7b77f"></a-cone>
+
+    <!-- DÉCORATION MURALE -->
+    <a-plane position="-4.89 2.1 -2" rotation="0 90 0" width="0.9" height="1.2" color="#405c7c"></a-plane>
+    <a-text value="Affiche 1" position="-4.87 2.1 -2" rotation="0 90 0" align="center" color="#ffffff" width="2"></a-text>
+
+    <a-plane position="3.4 2.1 -3.91" width="1.1" height="1.25" color="#a64f3e"></a-plane>
+    <a-text value="Affiche 2" position="3.4 2.1 -3.89" align="center" color="#ffffff" width="2"></a-text>
+
+    <a-plane position="0 2.1 -3.91" width="1.1" height="1.25" color="#557b68"></a-plane>
+    <a-text value="Affiche 3" position="0 2.1 -3.89" align="center" color="#ffffff" width="2"></a-text>
+
+
+    <!-- CAMÉRA ET CONTRÔLES VR -->
+    <a-entity id="rig" position="0 0 3.1">
+        <a-camera position="0 1.65 0" wasd-controls look-controls>
+            <a-cursor color="#ffffff" fuse="false"></a-cursor>
+        </a-camera>
+        <a-entity laser-controls="hand: left"></a-entity>
+        <a-entity laser-controls="hand: right"></a-entity>
+    </a-entity>
+
+</a-scene>
+</body>
+</html>
