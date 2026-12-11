@@ -33,6 +33,7 @@ On se retrouve dans une cave aménagée en salle de jeux, inspirée des années 
 - Sol carrelage : [lien](https://www.impermo.be/fr/v/carrelage-gris).
 - Sol moquette : [lien](https://revetement.com/en-eu/products/moquette-en-dalle-plombante-bouclee-50x50cm-gris-970?srsltid=AY6E960d099PbNp7kE_k1qDFjG03g_tZPanubNYj2nAb0mnrkdL-8f72_).
 - Ciel : "Panoramic summer countryside with meadows, trees, and glowing sunset light" by Felix-Mittermeier : [lien](https://pixabay.com/photos/panorama-rural-landscape-2405958/).
+- Bois table basse : [lien](https://www.laredoute.ch/en/ppdp/prod-351291304.aspx?dim1=1&dim2=1&cod=PSN00206203CHDE&gad_source=1&gad_campaignid=22970913047&gclid=CjwKCAiA2-7YBhAJEiwAsJQcKb7WR8dh6F3stx3w3itrlKncW33Z6TVm07nuzNwYZytbJRdZb2xiIRoCfTYQAvD_BwE).
 
 
 ### Modèles 3D
@@ -41,6 +42,7 @@ On se retrouve dans une cave aménagée en salle de jeux, inspirée des années 
 - "Chess, Strategy, Game 3D model" : [lien](https://pixabay.com/3d-models/chess-strategy-game-chessboard-83/).
 - "Pillow, Bed, Comfort 3D model" by Plaggy_CCO : [lien](https://pixabay.com/3d-models/pillow-bed-comfort-soft-white-568/).
 - "Magic cube, Puzzle, Dice 3D model" by the_iop : [lien](https://pixabay.com/3d-models/magic-cube-puzzle-dice-toy-jigsaw-2687/).
+- "Clock, Time, Hours 3D model" by gustavorezende : [lien](https://pixabay.com/3d-models/clock-time-hours-minutes-antique-3872/).
 
 #### Poly Pizza
 - "Books" by CreativeTrio : [lien](https://poly.pizza/m/dxt7dETAy9).
@@ -53,11 +55,13 @@ On se retrouve dans une cave aménagée en salle de jeux, inspirée des années 
 - "Doll" by CreativeTrio : [lien](https://poly.pizza/m/YUAwclCDrF).
 - "Racing car" by scaranto : [lien](https://poly.pizza/m/EMcTJiXibv).
 - "Table Large Circular" by CreativeTrio : [lien](https://poly.pizza/m/aG6qYcqcI0).
+- "Kitchen Fridge Small" by Kenney : [lien](https://poly.pizza/m/6O4UXApCiK).
 
 
 ### Assets sonores
 - "Wii Menu Type Beat" by Lesiakower : [lien](https://pixabay.com/music/beats-wii-menu-type-beat-638289/).
 - "Open Door Stock SFX" by DRAGON-STUDIO : [lien](https://pixabay.com/sound-effects/open-door-stock-sfx-454246/).
+- Son ambiant : "CLOCK-FRIDGE COMBO - Grandma House Banger Meme Sound Effect" by Meme Soundboard 2026 : [lien](https://www.youtube.com/watch?v=F275pzzT6JU).
 
 ## Contexte de développement
 Ce projet a été développé dans le cadre du cours "Réalité virtuelle et augmentée" de l'Université de Lausanne (MAHN, Lettres, UNIL), dispensé par Isaac Pante lors du semestre d'Automne 2026.
