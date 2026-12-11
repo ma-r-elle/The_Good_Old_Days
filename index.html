@@ -204,6 +204,11 @@ AFRAME.registerComponent('door-interaction', {
     toggleDoor: function () {
 
         if (!this.pivot || this.isAnimating) return;
+        
+        if (this.el.components.sound) {
+        this.el.components.sound.stopSound();
+        this.el.components.sound.playSound();
+    }
 
         this.isOpen = !this.isOpen;
         this.isAnimating = true;
@@ -252,11 +257,116 @@ AFRAME.registerComponent('door-interaction', {
 
 });
 </script>
+
+<!-- Interaction avec la télé -->
   <script>
-    document.addEventListener('click', () => {
-     document.querySelector('#source-wii').components.sound.playSound();
-    }, { once: true });
-  </script>
+AFRAME.registerComponent('tv-interaction', {
+
+    init: function () {
+
+        this.tvAllumee = false;
+
+        this.ecran = document.querySelector('#ecran-wii');
+        this.son = document.querySelector('#source-wii');
+
+        this.el.addEventListener('click', () => {
+
+            this.tvAllumee = !this.tvAllumee;
+
+            if (this.tvAllumee) {
+
+                // Allumer la télévision
+                this.ecran.setAttribute('visible', true);
+
+                // Lancer le son Wii
+                this.son.components.sound.playSound();
+
+                console.log("Télévision allumée");
+
+            } else {
+
+                // Éteindre la télévision
+                this.ecran.setAttribute('visible', false);
+
+                // Arrêter le son Wii
+                this.son.components.sound.stopSound();
+
+                console.log("Télévision éteinte");
+
+            }
+
+        });
+    }
+});
+</script>
+
+<!-- Bloquer les murs -->
+<script>
+AFRAME.registerComponent('limites-murs', {
+
+    init: function () {
+
+        // Zones où on a le droit de marcher (x et z, en mètres)
+        this.zones = [
+            { xmin: -4.65, xmax: 4.65, zmin: -3.65, zmax: 3.75 },   // salle de jeu
+            { xmin: -0.55, xmax: 0.55, zmin: 3.7, zmax: 4.25 },     // passage de la porte
+            { xmin: -1.95, xmax: 1.95, zmin: 4.2, zmax: 11.2 }      // vestibule
+        ];
+
+        // Le caméra bouge dans le rig : position réelle = rig + caméra
+        this.rig = this.el.parentNode.object3D.position;
+
+        const p = this.el.object3D.position;
+        this.dernierX = p.x + this.rig.x;
+        this.dernierZ = p.z + this.rig.z;
+
+    },
+
+    dedans: function (x, z) {
+
+        return this.zones.some((zone) =>
+            x >= zone.xmin && x <= zone.xmax &&
+            z >= zone.zmin && z <= zone.zmax
+        );
+
+    },
+
+    tick: function () {
+
+        const p = this.el.object3D.position;
+        const x = p.x + this.rig.x;
+        const z = p.z + this.rig.z;
+
+        if (this.dedans(x, z)) {
+
+            this.dernierX = x;
+            this.dernierZ = z;
+            return;
+
+        }
+
+        // Sorti : on essaie de glisser le long du mur
+        if (this.dedans(x, this.dernierZ)) {
+
+            p.z = this.dernierZ - this.rig.z;
+            this.dernierX = x;
+
+        } else if (this.dedans(this.dernierX, z)) {
+
+            p.x = this.dernierX - this.rig.x;
+            this.dernierZ = z;
+
+        } else {
+
+            p.x = this.dernierX - this.rig.x;
+            p.z = this.dernierZ - this.rig.z;
+
+        }
+
+    }
+
+});
+</script>
 
 </head>
   <body>
@@ -272,12 +382,13 @@ AFRAME.registerComponent('door-interaction', {
       <a-assets timeout="20000">
 
         <!-- sons -->
-        <audio id="son_wii" src="assets/wii.mp3"></audio>
+        <audio id="son_wii" src="assets/sons/wii.mp3"></audio>
+        <audio id="son_porte" src="assets/sons/door.mp3"></audio>
+        <audio id="son_ambiant" src="assets/sons/ambiant.mp3"></audio>
 
         <!-- modèles 3D -->
 
         <a-asset-item id="model-couch" src="assets/modeles/couch.glb"></a-asset-item>
-        <a-asset-item id="model-rug" src="assets/modeles/rug.glb"></a-asset-item>
         <a-asset-item id="model-table" src="assets/modeles/table.glb"></a-asset-item>
         <a-asset-item id="model-chair" src="assets/modeles/chair.glb"></a-asset-item>
         <a-asset-item id="model-armoire" src="assets/modeles/armoire.glb"></a-asset-item>
@@ -291,6 +402,8 @@ AFRAME.registerComponent('door-interaction', {
         <a-asset-item id="model-chess" src="assets/modeles/chess.glb"></a-asset-item>
         <a-asset-item id="model-coussin" src="assets/modeles/pillows.glb"></a-asset-item>
         <a-asset-item id="model-rubix" src="assets/modeles/rubix.glb"></a-asset-item>
+        <a-asset-item id="model-frigo" src="assets/modeles/mini_frigo.glb"></a-asset-item>
+        <a-asset-item id="model-horloge" src="assets/modeles/clock.glb"></a-asset-item>
 
         <!-- images/textures -->
 
@@ -313,6 +426,7 @@ AFRAME.registerComponent('door-interaction', {
         <img id="mario_party" src="assets/images/mario_party4.jpg">
         <img id="carrelage" src="assets/images/carrelage.jpg">
         <img id="ciel" src="assets/images/background.jpg">
+        <img id="bois_table" src="assets/images/bois_table.png">
       </a-assets>
 
       <!-- musique wii -->
@@ -323,6 +437,16 @@ AFRAME.registerComponent('door-interaction', {
          volume: 1"
       >
       </a-entity>
+
+      <!-- son ambiant -->
+<a-entity
+    id="ambiance"
+    sound="src: #son_ambiant;
+           autoplay: true;
+           loop: true;
+           volume: 0.25;
+           positional: false">
+</a-entity>
 
       <!-- ================================================= -->
       <!-- ciel (visible par le saut de loup) -->
@@ -529,17 +653,6 @@ AFRAME.registerComponent('door-interaction', {
         >
         </a-box>
 
-        <!-- rebord intérieur -->
-
-        <a-box
-          position="-0.1 2.49 0"
-          width="0.2"
-          height="0.03"
-          depth="1.9"
-          color="#f4f4f0"
-        >
-        </a-box>
-
         <!-- vitre -->
 
         <a-plane
@@ -558,7 +671,7 @@ AFRAME.registerComponent('door-interaction', {
         <!-- puits de lumière : fond -->
 
         <a-plane
-          position="0.775 2.95 0"
+          position="1.442 2.95 0"
           rotation="0 90 0"
           width="2"
           height="1.9"
@@ -571,8 +684,8 @@ AFRAME.registerComponent('door-interaction', {
         <!-- puits de lumière : côté gauche -->
 
         <a-plane
-          position="0.425 2.95 -1"
-          width="0.7"
+          position="0.777 2.95 -1"
+          width="1.4"
           height="1.9"
           material="color: #8d8d88;
                 roughness: 1;
@@ -583,8 +696,8 @@ AFRAME.registerComponent('door-interaction', {
         <!-- puits de lumière : côté droit -->
 
         <a-plane
-          position="0.425 2.95 1"
-          width="0.7"
+          position="0.777 2.95 1"
+          width="1.4"
           height="1.9"
           material="color: #8d8d88;
                 roughness: 1;
@@ -604,53 +717,6 @@ AFRAME.registerComponent('door-interaction', {
                 side: double"
         >
         </a-plane>
-
-        <!-- grille en haut du puits -->
-
-        <a-box
-          position="0.425 3.86 -0.8"
-          width="0.7"
-          height="0.03"
-          depth="0.04"
-          color="#222222"
-        >
-        </a-box>
-
-        <a-box
-          position="0.425 3.86 -0.4"
-          width="0.7"
-          height="0.03"
-          depth="0.04"
-          color="#222222"
-        >
-        </a-box>
-
-        <a-box
-          position="0.425 3.86 0"
-          width="0.7"
-          height="0.03"
-          depth="0.04"
-          color="#222222"
-        >
-        </a-box>
-
-        <a-box
-          position="0.425 3.86 0.4"
-          width="0.7"
-          height="0.03"
-          depth="0.04"
-          color="#222222"
-        >
-        </a-box>
-
-        <a-box
-          position="0.425 3.86 0.8"
-          width="0.7"
-          height="0.03"
-          depth="0.04"
-          color="#222222"
-        >
-        </a-box>
 
         <!-- lumière dans le puits -->
 
@@ -880,7 +946,7 @@ AFRAME.registerComponent('door-interaction', {
           width="1.55"
           height="0.12"
           depth="0.78"
-          color="#79573c"
+          material="src : #bois_table"
         >
         </a-box>
 
@@ -933,8 +999,7 @@ AFRAME.registerComponent('door-interaction', {
           width="0.20"
           height="0.63"
           material="src: #manette_wii;
-                  shader: flat;
-                  side: double"
+                    shader: flat"
         >
         </a-plane>
       </a-entity>
@@ -961,8 +1026,7 @@ AFRAME.registerComponent('door-interaction', {
           width="0.20"
           height="0.63"
           material="src: #manette_wii;
-                  shader: flat;
-                  side: double"
+                  shader: flat"
         >
         </a-plane>
       </a-entity>
@@ -1002,7 +1066,7 @@ AFRAME.registerComponent('door-interaction', {
 
       <!-- Télé -->
 
-      <a-entity id="crt-tv" position="-2.3 0 -3.18">
+      <a-entity id="crt-tv" position="-2.3 0 -3.18" tv-interaction>
         <!-- Pieds -->
 
         <a-box
@@ -1026,6 +1090,7 @@ AFRAME.registerComponent('door-interaction', {
         <!-- boitier -->
 
         <a-box
+        class="clickable"
           position="0 1.43 -0.08"
           width="1.42"
           height="1.08"
@@ -1049,6 +1114,7 @@ AFRAME.registerComponent('door-interaction', {
         <!-- cadre -->
 
         <a-box
+          class ="clickable"
           position="0 1.46 0.342"
           width="1.30"
           height="0.91"
@@ -1060,6 +1126,7 @@ AFRAME.registerComponent('door-interaction', {
         <!-- écran avec image wii -->
 
         <a-plane
+          id="ecran-wii"
           position="0 1.48 0.402"
           width="1.12"
           height="0.73"
@@ -1067,6 +1134,7 @@ AFRAME.registerComponent('door-interaction', {
                   shader: flat;
                   side: double;
                   roughness: 1"
+          visible="false"
         >
         </a-plane>
 
@@ -1175,6 +1243,24 @@ AFRAME.registerComponent('door-interaction', {
         scale="2 2 2"
       >
       </a-entity>
+
+      <!-- frigo -->
+       <a-entity
+       id = "frigo"
+       gltf-model="#model-frigo"
+       position="0.73451 -0.01247 -3.35831" 
+       rotation="0 180 0" 
+       scale="2 2 2">
+      </a-entity>
+
+      <!-- horloge -->
+       <a-entity
+       id = "horloge"
+       gltf-model="#model-horloge"
+       position="-4.87455 1.96077 0.40352" 
+       rotation="0 90 0" 
+       scale="5 5 5">
+      </a-entity>       
 
       <!-- Chaises -->
       <a-entity
@@ -1419,6 +1505,7 @@ AFRAME.registerComponent('door-interaction', {
     position="0 0 3.90"
     rotation="0 0 0"
     scale="1 1 1"
+    sound="src: #son_porte; volume : 10"
     door-interaction>
 </a-entity>
 
@@ -1430,7 +1517,7 @@ AFRAME.registerComponent('door-interaction', {
       <!-- Départ dans le vestibule, face aux portes -->
 
       <a-entity id="rig" position="0 0 7.2">
-        <a-camera position="0 1.65 0" wasd-controls look-controls>
+        <a-camera position="0 1.65 0" wasd-controls look-controls limites-murs>
           <a-entity
     cursor="rayOrigin: mouse; fuse: false"
     raycaster="objects: .clickable; far: 20">
