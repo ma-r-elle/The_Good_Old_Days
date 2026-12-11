@@ -51,15 +51,11 @@ AFRAME.registerComponent('door-interaction', {
         this.isOpen = false;
         this.isAnimating = false;
         this.pivot = null;
+        this.supportZone = null;
 
         // Attendre le chargement du modèle GLTF
         this.el.addEventListener('model-loaded', () => {
             this.setupDoor();
-        });
-
-        // Gérer le clic
-        this.el.addEventListener('click', () => {
-            this.toggleDoor();
         });
 
     },
@@ -155,6 +151,52 @@ AFRAME.registerComponent('door-interaction', {
 
         root.updateMatrixWorld(true);
 
+        // Zone cliquable invisible : une vraie entité A-Frame
+        // 1) un support placé sur la charnière (il tournera comme la porte)
+        this.supportZone = document.createElement('a-entity');
+
+        this.supportZone.setAttribute('position', {
+            x: hinge.x,
+            y: hinge.y,
+            z: hinge.z
+        });
+
+        // 2) la boîte invisible, centrée sur la porte
+        const zone = document.createElement('a-box');
+
+        zone.setAttribute('class', 'clickable');
+        zone.setAttribute('width', Math.max(size.x, 0.1));
+        zone.setAttribute('height', Math.max(size.y, 0.1));
+        zone.setAttribute('depth', Math.max(size.z, 0.1));
+
+        zone.setAttribute('position', {
+            x: center.x - hinge.x,
+            y: center.y - hinge.y,
+            z: center.z - hinge.z
+        });
+
+        zone.setAttribute(
+            'material',
+            'opacity: 0; transparent: true; depthWrite: false; side: double'
+        );
+
+        zone.addEventListener('click', () => {
+            console.log("clic sur la porte");
+            this.toggleDoor();
+        });
+
+        // Quand la zone est prête, les curseurs reprennent la liste des objets cliquables
+        zone.addEventListener('loaded', () => {
+            document.querySelectorAll('[raycaster]').forEach((el) => {
+                if (el.components.raycaster) {
+                    el.components.raycaster.refreshObjects();
+                }
+            });
+        });
+
+        this.supportZone.appendChild(zone);
+        this.el.appendChild(this.supportZone);
+
         console.log("Porte initialisée : cadre fixe, battant mobile.");
 
     },
@@ -189,6 +231,9 @@ AFRAME.registerComponent('door-interaction', {
             this.pivot.rotation.y =
                 start + (end - start) * eased;
 
+            // La zone cliquable suit la porte
+            this.supportZone.object3D.rotation.y = this.pivot.rotation.y;
+
             if (progress < 1) {
 
                 requestAnimationFrame(animate);
@@ -207,8 +252,13 @@ AFRAME.registerComponent('door-interaction', {
 
 });
 </script>
-  </head>
+  <script>
+    document.addEventListener('click', () => {
+     document.querySelector('#source-wii').components.sound.playSound();
+    }, { once: true });
+  </script>
 
+</head>
   <body>
     <a-scene
       background="color: #E8E8E8"
@@ -220,6 +270,10 @@ AFRAME.registerComponent('door-interaction', {
       <!-- ================================================= -->
 
       <a-assets timeout="20000">
+
+        <!-- sons -->
+        <audio id="son_wii" src="assets/wii.mp3"></audio>
+
         <!-- modèles 3D -->
 
         <a-asset-item id="model-couch" src="assets/modeles/couch.glb"></a-asset-item>
@@ -235,6 +289,8 @@ AFRAME.registerComponent('door-interaction', {
         <a-asset-item id="model-canard" src="assets/modeles/canard.glb"></a-asset-item>
         <a-asset-item id="model-car" src="assets/modeles/racing_car.glb" ></a-asset-item>
         <a-asset-item id="model-chess" src="assets/modeles/chess.glb"></a-asset-item>
+        <a-asset-item id="model-coussin" src="assets/modeles/pillows.glb"></a-asset-item>
+        <a-asset-item id="model-rubix" src="assets/modeles/rubix.glb"></a-asset-item>
 
         <!-- images/textures -->
 
@@ -251,7 +307,32 @@ AFRAME.registerComponent('door-interaction', {
         <img id="moquette" src="assets/images/moquette.jpg">
         <img id="dart_game" src="assets/images/dart_board.png">
         <img id="carte" src="assets/images/carte.jpg">
+        <img id="bois" src="assets/images/bois.jpg">
+        <img id="mario_galaxy" src="assets/images/mario_galaxy2.webp">
+        <img id="mario_sunshine" src="assets/images/mario_sunshine.jpg">
+        <img id="mario_party" src="assets/images/mario_party4.jpg">
+        <img id="carrelage" src="assets/images/carrelage.jpg">
+        <img id="ciel" src="assets/images/background.jpg">
       </a-assets>
+
+      <!-- musique wii -->
+      <a-entity
+         id="source-wii"
+         sound="src: #son_wii;
+         loop: true;
+         volume: 1"
+      >
+      </a-entity>
+
+      <!-- ================================================= -->
+      <!-- ciel (visible par le saut de loup) -->
+      <!-- ================================================= -->
+
+      <a-sky
+        src="#ciel"
+        rotation="0 -90 0"
+      >
+      </a-sky>
 
       <!-- ================================================= -->
       <!--  SALLE DE JEU -->
@@ -288,7 +369,11 @@ AFRAME.registerComponent('door-interaction', {
         height="3.2"
         depth="0.15"
         color="#F2F0E9"
-      >
+        material="src: #bois;
+              shader: standard;
+              repeat: 2 1;
+              side: double;
+              roughness: 1">
       </a-box>
 
       <a-box
@@ -297,15 +382,56 @@ AFRAME.registerComponent('door-interaction', {
         height="3.2"
         depth="8"
         color="#F2F0E9"
+        material="src: #bois;
+              shader: standard;
+              repeat: 2 1;
+              side: double;
+              roughness: 1"
       >
       </a-box>
 
+      <!-- mur droit avec saut de loup -->
+       <!-- partie à gauche -->
       <a-box
-        position="5 1.6 0"
+        position="5 1.6 -2.525"
         width="0.15"
         height="3.2"
-        depth="8"
+        depth="2.95"
         color="#F2F0E9"
+        material="src: #bois;
+              shader: standard;
+              repeat: 1 1;
+              side: double;
+              roughness: 1"
+      >
+      </a-box>
+      <!-- partie à droite -->
+      <a-box
+        position="5 1.6 2.375"
+        width="0.15"
+        height="3.2"
+        depth="3.25"
+        color="#F2F0E9"
+        material="src: #bois;
+              shader: standard;
+              repeat: 1 1;
+              side: double;
+              roughness: 1"
+      >
+      </a-box>
+
+      <!-- sous la fenêtre -->
+      <a-box
+        position="5 1.25 -0.15"
+        width="0.15"
+        height="2.5"
+        depth="1.8"
+        color="#F2F0E9"
+        material="src: #bois;
+              shader: standard;
+              repeat: 0.5 1;
+              side: double;
+              roughness: 1"
       >
       </a-box>
 
@@ -315,6 +441,11 @@ AFRAME.registerComponent('door-interaction', {
         height="3.2"
         depth="0.1"
         color="#F2F0E9"
+        material="src: #bois;
+              shader: standard;
+              repeat: 2 1;
+              side: double;
+              roughness: 1"
       >
       </a-box>
 
@@ -324,6 +455,11 @@ AFRAME.registerComponent('door-interaction', {
         height="3.2"
         depth="0.1"
         color="#F2F0E9"
+        material="src: #bois;
+              shader: standard;
+              repeat: 2 1;
+              side: double;
+              roughness: 1"
       >
       </a-box>
 
@@ -339,48 +475,244 @@ AFRAME.registerComponent('door-interaction', {
       </a-box>
 
       <!-- ================================================= -->
+      <!-- saut de loup -->
+      <!-- ================================================= -->
+
+      <a-entity id="fenetre" position="5 0 -0.15">
+
+        <!-- cadre blanc -->
+
+        <a-box
+          position="0 3.17 0"
+          width="0.1"
+          height="0.06"
+          depth="1.8"
+          color="#f4f4f0"
+        >
+        </a-box>
+
+        <a-box
+          position="0 2.53 0"
+          width="0.1"
+          height="0.06"
+          depth="1.8"
+          color="#f4f4f0"
+        >
+        </a-box>
+
+        <a-box
+          position="0 2.85 -0.87"
+          width="0.1"
+          height="0.58"
+          depth="0.06"
+          color="#f4f4f0"
+        >
+        </a-box>
+
+        <a-box
+          position="0 2.85 0.87"
+          width="0.1"
+          height="0.58"
+          depth="0.06"
+          color="#f4f4f0"
+        >
+        </a-box>
+
+        <!-- poignée -->
+
+        <a-box
+          position="-0.07 2.85 -0.78"
+          width="0.04"
+          height="0.12"
+          depth="0.025"
+          color="#e8e8e4"
+        >
+        </a-box>
+
+        <!-- rebord intérieur -->
+
+        <a-box
+          position="-0.1 2.49 0"
+          width="0.2"
+          height="0.03"
+          depth="1.9"
+          color="#f4f4f0"
+        >
+        </a-box>
+
+        <!-- vitre -->
+
+        <a-plane
+          position="0 2.85 0"
+          rotation="0 90 0"
+          width="1.68"
+          height="0.58"
+          material="color: #cfe6ea;
+                opacity: 0.2;
+                transparent: true;
+                side: double;
+                roughness: 0.1"
+        >
+        </a-plane>
+
+        <!-- puits de lumière : fond -->
+
+        <a-plane
+          position="0.775 2.95 0"
+          rotation="0 90 0"
+          width="2"
+          height="1.9"
+          material="color: #8d8d88;
+                roughness: 1;
+                side: double"
+        >
+        </a-plane>
+
+        <!-- puits de lumière : côté gauche -->
+
+        <a-plane
+          position="0.425 2.95 -1"
+          width="0.7"
+          height="1.9"
+          material="color: #8d8d88;
+                roughness: 1;
+                side: double"
+        >
+        </a-plane>
+
+        <!-- puits de lumière : côté droit -->
+
+        <a-plane
+          position="0.425 2.95 1"
+          width="0.7"
+          height="1.9"
+          material="color: #8d8d88;
+                roughness: 1;
+                side: double"
+        >
+        </a-plane>
+
+        <!-- puits de lumière : sol -->
+
+        <a-plane
+          position="0.425 2 0"
+          rotation="-90 0 0"
+          width="0.7"
+          height="2"
+          material="color: #8d8d88;
+                roughness: 1;
+                side: double"
+        >
+        </a-plane>
+
+        <!-- grille en haut du puits -->
+
+        <a-box
+          position="0.425 3.86 -0.8"
+          width="0.7"
+          height="0.03"
+          depth="0.04"
+          color="#222222"
+        >
+        </a-box>
+
+        <a-box
+          position="0.425 3.86 -0.4"
+          width="0.7"
+          height="0.03"
+          depth="0.04"
+          color="#222222"
+        >
+        </a-box>
+
+        <a-box
+          position="0.425 3.86 0"
+          width="0.7"
+          height="0.03"
+          depth="0.04"
+          color="#222222"
+        >
+        </a-box>
+
+        <a-box
+          position="0.425 3.86 0.4"
+          width="0.7"
+          height="0.03"
+          depth="0.04"
+          color="#222222"
+        >
+        </a-box>
+
+        <a-box
+          position="0.425 3.86 0.8"
+          width="0.7"
+          height="0.03"
+          depth="0.04"
+          color="#222222"
+        >
+        </a-box>
+
+        <!-- lumière dans le puits -->
+
+        <a-entity
+          position="0.4 3.5 0"
+          light="type: point;
+             color: #dfeeff;
+             intensity: 1.2;
+             distance: 3.2"
+        >
+        </a-entity>
+
+        <!-- faisceau qui entre dans la pièce -->
+
+        <a-entity
+          position="0.3 2.85 0"
+          rotation="-40 90 0"
+          light="type: spot;
+             color: #dfeeff;
+             intensity: 1.5;
+             angle: 45;
+             penumbra: 0.6;
+             distance: 7"
+        >
+        </a-entity>
+
+      </a-entity>
+
+      <!-- ================================================= -->
       <!-- lumière -->
       <!-- ================================================= -->
+
+      
+      <!-- lumière d'ambiance = éviter noir dans les coins -->
 
       <a-entity
         light="type: ambient;
            color: #FFFFFF;
-           intensity: 0.9"
+           intensity: 1.2"
       >
       </a-entity>
 
+      <!-- lumière = la lampe au milieu de la pièce -->
+
       <a-entity
+        position="0 3.0 0"
         light="type: point;
-           color: #FFFFFF;
-           intensity: 1.8;
-           distance: 11"
-        position="-2 2.7 0"
+           color: #FFF4E0;
+           intensity: 5;
+           distance: 20;
+           decay: 1"
       >
       </a-entity>
 
-      <a-entity
-        light="type: point;
-           color: #FFFFFF;
-           intensity: 1.5;
-           distance: 9"
-        position="2 2.6 -1.8"
-      >
-      </a-entity>
-
-      <a-entity
-        light="type: point;
-           color: #FFFFFF;
-           intensity: 1.3;
-           distance: 8"
-        position="3.8 2.1 2.3"
-      >
-      </a-entity>
+      <!-- lampe -->
 
       <a-cylinder
         position="0 3.1 0"
         radius="0.28"
         height="0.08"
-        color="#F5F5F5"
+        material="shader: flat;
+              color: #FFF4E0"
       >
       </a-cylinder>
 
@@ -532,22 +864,13 @@ AFRAME.registerComponent('door-interaction', {
       </a-entity>
 
       <!-- Poufs -->
-
-      <a-cylinder
-        position="-4.05 0.30 -1.25"
-        radius="0.43"
-        height="0.52"
-        color="#8b6558"
+      <a-entity 
+      gltf-model="#model-coussin" 
+      position="-3.86159 0 -1.60711" 
+      scale="0.1 0.1 0.1"
+      rotation="0 35 0"
       >
-      </a-cylinder>
-
-      <a-cylinder
-        position="-0.55 0.30 -1.25"
-        radius="0.40"
-        height="0.52"
-        color="#687a78"
-      >
-      </a-cylinder>
+      </a-entity>
 
       <!-- Table basse -->
 
@@ -644,6 +967,16 @@ AFRAME.registerComponent('door-interaction', {
         </a-plane>
       </a-entity>
 
+      <!-- rubix cube-->
+      <a-entity
+        id="rubix"
+        gltf-model="#model-rubix"
+        position="-2.259 0.505 -1.616"
+        rotation="0 35 0"
+        scale="0.25 0.25 0.25"
+      >
+      </a-entity>
+
       <!-- Meuble TV -->
       <a-entity id="meuble-tv" position="-2.3 0 -3.55">
         <a-box
@@ -731,9 +1064,9 @@ AFRAME.registerComponent('door-interaction', {
           width="1.12"
           height="0.73"
           material="src: #wii_menu;
-                  shader: standard;
+                  shader: flat;
                   side: double;
-                  roughness: 0.35"
+                  roughness: 1"
         >
         </a-plane>
 
@@ -763,17 +1096,6 @@ AFRAME.registerComponent('door-interaction', {
 
         <a-sphere position="-0.54 1.01 0.405" radius="0.018" color="#a83d32">
         </a-sphere>
-
-        <!-- ventilation -->
-
-        <a-box
-          position="0.716 1.43 -0.10"
-          width="0.012"
-          height="0.42"
-          depth="0.35"
-          color="#252522"
-        >
-        </a-box>
       </a-entity>
 
       <!-- Wii -->
@@ -892,9 +1214,9 @@ AFRAME.registerComponent('door-interaction', {
       <a-entity
         id="armoire"
         gltf-model="#model-armoire"
-        position="1.71 0 -2.843"
-        rotation="0 180 0"
-        scale="4 4 4"
+        position="2.94 0 -3.624"
+        rotation="0 0 0"
+        scale="1 0.9 1"
         shadow="cast: true; receive: true"
       >
       </a-entity>
@@ -903,8 +1225,8 @@ AFRAME.registerComponent('door-interaction', {
 
       <a-entity
         gltf-model="#model-books"
-        position="1.965 2.197 -3.109"
-        rotation="0 0 0"
+        position="-4.644 1.199 2.763"
+        rotation="0 90 0"
         scale="3 3 3"
       >
       </a-entity>
@@ -913,7 +1235,7 @@ AFRAME.registerComponent('door-interaction', {
 
       <a-entity
         gltf-model="#model-headphones"
-        position="2.992 1.304 -3.32"
+        position="-4.434 1.26 1.947"
         rotation="270 45 0"
         scale="2.75 2.75 2.75"
       >
@@ -923,8 +1245,8 @@ AFRAME.registerComponent('door-interaction', {
 
       <a-entity
         gltf-model="#model-globe"
-        position="2.26 1.246 -3.253"
-        rotation="0 180 0"
+        position="-4.527 1.204 3.205"
+        rotation="0 90 0"
         scale="2 2 2"
       >
       </a-entity>
@@ -958,49 +1280,43 @@ AFRAME.registerComponent('door-interaction', {
 
 </a-entity>
 
-</a-entity>
-
 
       <!-- affiches -->
-
-      <a-plane
-        position="-4.89 2.1 -2"
-        rotation="0 90 0"
-        width="0.9"
-        height="1.2"
-        color="#405c7c"
-      >
-      </a-plane>
-
-      <a-text
-        value="Affiche 1"
-        position="-4.87 2.1 -2"
-        rotation="0 90 0"
-        align="center"
-        color="#ffffff"
-        width="2"
-      >
-      </a-text>
-
-      <a-plane position="0 2.1 -3.91" width="1.1" height="1.25" color="#557b68">
-      </a-plane>
-
-      <a-text
-        value="Affiche 3"
-        position="0 2.1 -3.89"
-        align="center"
-        color="#ffffff"
-        width="2"
-      >
-      </a-text>
- 
       <a-plane 
-      position="2.80609 1.77825 3.94751"
-      rotation ="0 180 0"
+      position="-4.89 2.1 -2"
+      rotation="0 90 0" 
       width="0.9" 
-      height="1.2"
-      material="shader: flat; side: double; transparent: true; src: #carte" scale="2.5 1.25 1">
+      height="1.2" 
+      material="src: #mario_galaxy;
+                  transparent: true;
+                  shader: flat;
+                  side: double"
+      >
       </a-plane>
+
+      <a-plane 
+      position="0 2.1 -3.91" 
+      rotation="0 0 0" 
+      width="0.9" 
+      height="1.2" 
+      material="src: #mario_sunshine;
+                  transparent: true;
+                  shader: flat;
+                  side: double">
+      </a-plane>
+
+       <a-plane 
+      position="2.676 1.796 3.92" 
+      rotation="0 180 0" 
+      width="0.9" 
+      height="1.2" 
+      scale="2 1 1"
+      material="src: #carte;
+                  transparent: true;
+                  shader: flat;
+                  side: double">
+      </a-plane>
+
 
       <!-- VESTIBULE DE LA CAVE -->
       <!-- Sol du vestibule -->
@@ -1010,8 +1326,11 @@ AFRAME.registerComponent('door-interaction', {
         width="4.4"
         height="0.2"
         depth="7.5"
-        color="#75604c"
-      >
+        material="src: #carrelage;
+              shader: standard;
+              repeat: 2 3;
+              side: double;
+              roughness: 1">
       </a-box>
 
       <!-- mur gauche -->
@@ -1022,6 +1341,11 @@ AFRAME.registerComponent('door-interaction', {
         height="3.2"
         depth="7.5"
         color="#F2F0E9"
+        material="src: #bois;
+              shader: standard;
+              repeat: 2 1;
+              side: double;
+              roughness: 1"
       >
       </a-box>
 
@@ -1033,6 +1357,11 @@ AFRAME.registerComponent('door-interaction', {
         height="3.2"
         depth="7.5"
         color="#F2F0E9"
+        material="src: #bois;
+              shader: standard;
+              repeat: 2 1;
+              side: double;
+              roughness: 1"
       >
       </a-box>
 
@@ -1064,7 +1393,7 @@ AFRAME.registerComponent('door-interaction', {
       rotation="0 90 0" 
       width="0.9" 
       height="1.2" 
-      material="src: #rox_rouky;
+      material="src: #mario_party;
                   transparent: true;
                   shader: flat;
                   side: double"
@@ -1086,7 +1415,6 @@ AFRAME.registerComponent('door-interaction', {
       <!-- Porte -->
 <a-entity
     id="porte-modele"
-    class="clickable"
     gltf-model="#model-door"
     position="0 0 3.90"
     rotation="0 0 0"
@@ -1094,7 +1422,6 @@ AFRAME.registerComponent('door-interaction', {
     door-interaction>
 </a-entity>
 
-</a-entity>
 
       <!-- ================================================= -->
       <!-- caméras et controlers -->
