@@ -8,11 +8,11 @@ On se retrouve dans une cave aménagée en salle de jeux, inspirée des années 
 
 ## Outils
 - Projet réalisé sur Visual Studio Code en HTML et JavaScript.
-- Framework A-Frame utilisé pour créer l'environnement de en réalité virtuelle.
+- Framework A-Frame utilisé pour créer l'environnement en réalité virtuelle.
 - Modèles 3D provenant de Poly Pizza ainsi que Pixabay (voir ressources).
 - Textures et images provenant de différentes sources (voir ressources).
-- Son prevenant de Pixabay (voir ressources).
-- TinyPNG utilisé pour optimiser et compresser certaines images.
+- Sons prevenant de Pixabay (voir ressources).
+- TinyPNG utilisé pour optimiser et compresser les images.
 
 ## Ressources
 
